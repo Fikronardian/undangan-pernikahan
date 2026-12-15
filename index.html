@@ -23,7 +23,7 @@
       <div class="garis-pendek"></div>
       <div class="tanggal-sampul">19 . 06 . 2027</div>
       <div class="kota-sampul">Jakarta &nbsp;—&nbsp; 09.00 WIB</div>
-      <div class="kepada">Kepada Yth. Bapak/Ibu/Saudara/i<br><b>Tamu Undangan</b></div>
+      <div class="kepada">Kepada Yth. Bapak/Ibu/Saudara/i<br><b class="nama-tamu">Tamu Undangan</b></div>
       <button class="tombol" id="buka">Buka Undangan</button>
     </div>
   </div>
@@ -206,7 +206,7 @@
         <div><div class="angka" id="sage-cd-menit">00</div><div class="satuan">Minutes</div></div>
         <div><div class="angka" id="sage-cd-detik">00</div><div class="satuan">Seconds</div></div>
       </div>
-      <div class="sage-kepada">Kepada Yth. Bapak/Ibu/Saudara/i<br><b>Tamu Undangan</b></div>
+      <div class="sage-kepada">Kepada Yth. Bapak/Ibu/Saudara/i<br><b class="nama-tamu">Tamu Undangan</b></div>
       <button class="sage-buka" id="sage-buka">Buka Undangan</button>
       <svg class="sage-daun" width="220" height="44" viewBox="0 0 220 44" fill="none" aria-hidden="true"><path d="M8 40 C60 12 160 12 212 40" stroke="#8fae9d" stroke-width="1.6"/><g fill="#8fae9d"><ellipse cx="46" cy="26" rx="11" ry="4.5" transform="rotate(-32 46 26)"/><ellipse cx="82" cy="17" rx="11" ry="4.5" transform="rotate(-14 82 17)"/><ellipse cx="138" cy="17" rx="11" ry="4.5" transform="rotate(14 138 17)"/><ellipse cx="174" cy="26" rx="11" ry="4.5" transform="rotate(32 174 26)"/></g><g fill="#eebd93"><circle cx="110" cy="14" r="4"/><circle cx="64" cy="21" r="3"/><circle cx="156" cy="21" r="3"/></g></svg>
     </div>
@@ -321,6 +321,19 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
   document.getElementById("terima-kasih").style.display = "block";
   this.reset();
 });
+</script>
+
+<script>
+/* Nama tamu: &to=Nama%20Tamu di akhir tautan */
+(function(){
+  try{
+    var t = new URLSearchParams(location.search).get("to");
+    if(!t) return;
+    t = t.replace(/\s+/g, " ").trim().slice(0, 80);
+    if(!t) return;
+    document.querySelectorAll(".nama-tamu").forEach(function(e){ e.textContent = t; });
+  }catch(e){}
+})();
 </script>
 
 <script>
