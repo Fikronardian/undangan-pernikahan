@@ -121,6 +121,21 @@
   @keyframes putar{to{transform:rotate(360deg)}}
   .contoh-badge{display:inline-block;border:1px solid #ccc;color:#999;font-size:10px;letter-spacing:.3em;
     text-transform:uppercase;padding:5px 12px;margin-bottom:20px}
+
+  /* tema desain pilihan dari aplikasi Edit Undangan */
+  body.tema-emas{--hitam:#8a6d2f;background:#f3ead8}
+  body.tema-emas .halaman,body.tema-emas .sampul-dalam{background:#fdf8ec}
+  body.tema-emas .tombol{background:#8a6d2f;color:#fff}
+  body.tema-emas .hitung>div{background:#8a6d2f}
+  body.tema-emas .penutup{background:#8a6d2f}
+  body.tema-islami{--hitam:#14532d;background:#e3efe6}
+  body.tema-islami .halaman,body.tema-islami .sampul-dalam{background:#f4faf5}
+  body.tema-islami .tombol{background:#14532d;color:#fff}
+  body.tema-islami .hitung>div{background:#14532d}
+  body.tema-islami .penutup{background:#14532d}
+  .foto.ada-foto{background-size:cover;background-position:center}
+  .foto.ada-foto .monogram{display:none}
+  .foto.ada-foto::after{display:none}
 </style>
 </head>
 <body class="terkunci">
@@ -408,6 +423,92 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
   document.getElementById("terima-kasih").style.display = "block";
   this.reset();
 });
+</script>
+
+<script>
+/* ===== Dinamis: ?id=<id> membaca data undangan dari Supabase Storage ===== */
+(function(){
+  var id = new URLSearchParams(location.search).get("id");
+  if(!id) return; /* tanpa id: contoh Nadia & Bima */
+  var url = "https://yssontesjthytyqsqiha.supabase.co/storage/v1/object/public/media/undangan/"
+    + encodeURIComponent(id) + ".json?t=" + Date.now();
+  fetch(url).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    var wanita = d.wanita || "Nadia", pria = d.pria || "Bima";
+    var tgl = d.tanggal ? new Date(d.tanggal + "T" + (d.jam || "09:00") + ":00+07:00") : null;
+    var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    var HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+    function pad(n){ return (n<10?"0":"")+n; }
+    var tglPanjang = "", tglTitik = "", hariTgl = "";
+    if(tgl && !isNaN(tgl)){
+      tglPanjang = tgl.getDate() + " " + BULAN[tgl.getMonth()] + " " + tgl.getFullYear();
+      tglTitik = pad(tgl.getDate()) + " . " + pad(tgl.getMonth()+1) + " . " + tgl.getFullYear();
+      hariTgl = HARI[tgl.getDay()] + ", " + tglPanjang;
+      if(typeof TANGGAL_ACARA !== "undefined") TANGGAL_ACARA = tgl.getTime();
+    }
+    var jamTampil = (d.jam || "09:00").replace(":", ".") + " WIB";
+    var lokasi = d.lokasi || "";
+    document.title = "The Wedding of " + wanita + " & " + pria;
+    if(d.desain === "emas") document.body.classList.add("tema-emas");
+    if(d.desain === "islami") document.body.classList.add("tema-islami");
+    /* warna desain dari server: desain baru otomatis berfungsi */
+    if(d.warna){
+      var w = d.warna, st = document.createElement("style");
+      st.textContent =
+        "body{background:" + (w.latar||"#ececec") + ";color:" + (w.teks||"#111") + "}" +
+        ".halaman,.sampul-dalam{background:" + (w.halaman||"#fff") + "}" +
+        ".balok,.garis-pendek{background:" + w.utama + "}" +
+        ".tombol{background:" + w.utama + ";color:#fff}" +
+        ".tombol.putih{background:#fff;color:" + w.utama + ";border-color:" + w.utama + "}" +
+        ".hitung>div{background:" + w.utama + "}" +
+        ".penutup{background:" + w.utama + "}";
+      document.head.appendChild(st);
+    }
+    /* ganti teks contoh di seluruh halaman */
+    var ganti = [
+      ["Nadia Prameswari", wanita], ["Bima Aditama", pria],
+      ["Nadia", wanita], ["Bima", pria],
+      ["Sabtu, 19 Juni 2027", hariTgl || "Sabtu, 19 Juni 2027"],
+      ["19 Juni 2027", tglPanjang || "19 Juni 2027"],
+      ["19 . 06 . 2027", tglTitik || "19 . 06 . 2027"],
+      ["19.06", tgl ? pad(tgl.getDate())+"."+pad(tgl.getMonth()+1) : "19.06"],
+      ["Gedung Contoh Serbaguna", lokasi || "Gedung Contoh Serbaguna"],
+      ["Jl. Contoh Raya No. 123, Jakarta Selatan", lokasi || ""],
+      ["Jakarta \u00a0\u2014\u00a0 09.00 WIB", (lokasi ? lokasi + " \u2014 " : "") + jamTampil],
+      ["09.00 \u2013 10.00 WIB", jamTampil],
+      ["11.00 \u2013 13.00 WIB", jamTampil],
+      ["(contoh)", ""]
+    ];
+    var jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var simpul;
+    while((simpul = jalan.nextNode())){
+      var t = simpul.nodeValue, asli = t;
+      for(var i=0;i<ganti.length;i++){ if(ganti[i][0]) t = t.split(ganti[i][0]).join(ganti[i][1]); }
+      if(t !== asli) simpul.nodeValue = t;
+    }
+    /* monogram inisial */
+    document.querySelectorAll(".monogram").forEach(function(m){
+      var s = m.textContent.trim();
+      if(s === "N&B" || s === "N & B") m.textContent = wanita.charAt(0) + " & " + pria.charAt(0);
+      else if(s === "N") m.textContent = wanita.charAt(0);
+      else if(s === "B") m.textContent = pria.charAt(0);
+    });
+    /* foto mempelai */
+    if(d.foto){
+      document.querySelectorAll(".foto").forEach(function(f){
+        f.classList.add("ada-foto");
+        f.style.backgroundImage = "url('" + d.foto + "')";
+      });
+    }
+    /* tombol lokasi mengikuti isian */
+    if(lokasi){
+      document.querySelectorAll('a[href*="google.com/maps"]').forEach(function(a){
+        a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lokasi);
+      });
+    }
+    var badge = document.querySelector(".contoh-badge");
+    if(badge) badge.remove();
+  }).catch(function(){ /* id tidak ditemukan: tetap tampilkan contoh */ });
+})();
 </script>
 </body>
 </html>
