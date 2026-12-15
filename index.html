@@ -133,6 +133,22 @@
   body.tema-islami .tombol{background:#14532d;color:#fff}
   body.tema-islami .hitung>div{background:#14532d}
   body.tema-islami .penutup{background:#14532d}
+  /* Putih Emas Lengkung: putih gading, lengkung emas ganda, tombol pil emas */
+  body.tema-putih-emas{--hitam:#b8934a;background:#f6efe0}
+  body.tema-putih-emas .halaman,body.tema-putih-emas .sampul-dalam{background:#fffaf0}
+  body.tema-putih-emas .sampul-dalam::before{inset:18px 26px;border:1.5px solid #c2a15c;border-radius:999px 999px 6px 6px}
+  body.tema-putih-emas .sampul-dalam::after{content:"";position:absolute;inset:26px 34px;border:1px solid #d9c08a;border-radius:999px 999px 6px 6px;pointer-events:none}
+  body.tema-putih-emas .balok{display:none}
+  body.tema-putih-emas .sampul-judul{color:#b8934a}
+  body.tema-putih-emas .sampul-judul span{color:#d9c08a}
+  body.tema-putih-emas .foto{border:1.5px solid #c2a15c;border-radius:999px 999px 8px 8px;background:#f6efe0}
+  body.tema-putih-emas .foto .monogram{color:#b8934a;text-shadow:none}
+  body.tema-putih-emas .nama-sampul .nama1,body.tema-putih-emas .nama-sampul .nama2{color:#3a3125;font-family:var(--serif);font-style:italic;font-weight:400}
+  body.tema-putih-emas .tombol{background:#b8934a;color:#fff;border-radius:999px}
+  body.tema-putih-emas .tombol.putih{background:#fffaf0;color:#b8934a;border-color:#c2a15c}
+  body.tema-putih-emas .garis-pendek{background:#c2a15c}
+  body.tema-putih-emas .hitung>div{background:#b8934a;border-radius:14px}
+  body.tema-putih-emas .penutup{background:#b8934a}
   .foto.ada-foto{background-size:cover;background-position:center}
   .foto.ada-foto .monogram{display:none}
   .foto.ada-foto::after{display:none}
@@ -450,6 +466,7 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
     document.title = "The Wedding of " + wanita + " & " + pria;
     if(d.desain === "emas") document.body.classList.add("tema-emas");
     if(d.desain === "islami") document.body.classList.add("tema-islami");
+    if(d.desain === "putih-emas") document.body.classList.add("tema-putih-emas");
     /* warna desain dari server: desain baru otomatis berfungsi */
     if(d.warna){
       var w = d.warna, st = document.createElement("style");
