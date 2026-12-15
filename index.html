@@ -404,7 +404,21 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
         var i = parseInt(kunci.slice(6), 10) - 1;
         if(d.galeri[i]) return d.galeri[i];
       }
-      return "";
+      /* Cadangan file slot di server: JSON bisa kosong (mis. tersimpan
+         ulang dari template) padahal file fotonya masih ada, seperti
+         undangan Bos nadia-bima-27aevq.jpg. Tebakan ini hanya dipakai
+         bila file terbukti termuat (lihat pasangFoto), jadi slot yang
+         memang kosong tetap placeholder elegan. */
+      var dasarFoto = (typeof url !== "undefined")
+        ? url.split("?")[0].replace(/\.json$/, "") : "";
+      return dasarFoto ? dasarFoto + (kunci === "sampul" ? ".jpg" : "-" + kunci + ".jpg") : "";
+    }
+    function slotTebakan(kunci){
+      if(slotFoto[kunci]) return false;
+      if(kunci === "sampul" && d.foto) return false;
+      if(kunci.indexOf("galeri") === 0 && Array.isArray(d.galeri)
+         && d.galeri[parseInt(kunci.slice(6), 10) - 1]) return false;
+      return true;
     }
     /* URL foto dari aplikasi sudah membawa ?v=<waktu unggah> sehingga foto
        baru tidak tertahan cache. URL lama tanpa ?v= (file yang sama bisa
@@ -428,8 +442,14 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
           e.target.style.backgroundImage = "url('" + u + "')"; }
       });
     }, {rootMargin:"700px 0px"}) : null;
-    function pasangFoto(f, url, langsung){
+    function pasangFoto(f, url, langsung, tebak){
       if(!f || !url) return;
+      if(tebak){
+        var cek = new Image();
+        cek.onload = function(){ pasangFoto(f, url, langsung, false); };
+        cek.src = segar(url);
+        return;
+      }
       var u = segar(url).replace(/'/g, "%27");
       if(langsung || !pengamatFoto){
         f.classList.add("ada-foto");
@@ -490,14 +510,14 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
          yang sedang jalan dengan lagu pilihan */
       if(musikJalan) aturMusik(true);
     }
-    pasangFoto(document.querySelector(".foto-sampul"), urlSlot("sampul"), true);
-    pasangFoto(document.querySelector(".foto.besar"), urlSlot("pembuka"));
+    pasangFoto(document.querySelector(".foto-sampul"), urlSlot("sampul"), true, slotTebakan("sampul"));
+    pasangFoto(document.querySelector(".foto.besar"), urlSlot("pembuka"), false, slotTebakan("pembuka"));
     var fotoMempelai = document.querySelectorAll(".mempelai .foto");
-    pasangFoto(fotoMempelai[0], urlSlot("wanita"));
-    pasangFoto(fotoMempelai[1], urlSlot("pria"));
+    pasangFoto(fotoMempelai[0], urlSlot("wanita"), false, slotTebakan("wanita"));
+    pasangFoto(fotoMempelai[1], urlSlot("pria"), false, slotTebakan("pria"));
     var kotakGaleri = document.querySelectorAll(".galeri .foto");
     for(var gi = 0; gi < kotakGaleri.length; gi++)
-      pasangFoto(kotakGaleri[gi], urlSlot("galeri" + (gi + 1)));
+      pasangFoto(kotakGaleri[gi], urlSlot("galeri" + (gi + 1)), false, slotTebakan("galeri" + (gi + 1)));
     /* tombol lokasi mengikuti isian */
     if(lokasi){
       document.querySelectorAll('a[href*="google.com/maps"]').forEach(function(a){
@@ -513,11 +533,18 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
         document.getElementById("sage-hari").textContent = tgl.getDate();
         document.getElementById("sage-tahun").textContent = tgl.getFullYear();
       }
-      if(urlSlot("sampul")){
+      (function(){
         var sf = document.getElementById("sage-foto");
-        sf.classList.add("ada-foto");
-        sf.style.backgroundImage = "url('" + segar(urlSlot("sampul")).replace(/'/g, "%27") + "')";
-      }
+        function pakaiSage(){
+          sf.classList.add("ada-foto");
+          sf.style.backgroundImage = "url('" + segar(urlSlot("sampul")).replace(/'/g, "%27") + "')";
+        }
+        if(slotTebakan("sampul")){
+          var cekSage = new Image();
+          cekSage.onload = pakaiSage;
+          cekSage.src = segar(urlSlot("sampul"));
+        } else if(urlSlot("sampul")) pakaiSage();
+      })();
       function hitungSage(){
         var s = Math.max(0, TANGGAL_ACARA - Date.now());
         document.getElementById("sage-cd-hari").textContent = Math.floor(s/86400000);
