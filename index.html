@@ -439,6 +439,35 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
         pengamatFoto.observe(f);
       }
     }
+    /* Musik pilihan dari aplikasi Edit Undangan (field musik/namaMusik di
+       JSON): tombol musik melayang memutar lagu pilihan itu berulang.
+       Tanpa lagu pilihan (atau lagu gagal dimuat): nada bawaan WebAudio
+       seperti semula. */
+    if(d.musik){
+      var laguPilihan = new Audio(segar(d.musik));
+      laguPilihan.loop = true;
+      laguPilihan.preload = "auto";
+      if(d.namaMusik) tombolMusik.title = d.namaMusik;
+      var aturMusikBawaan = aturMusik;
+      var pakaiNadaBawaan = false;
+      aturMusik = function(nyala){
+        musikJalan = nyala;
+        tombolMusik.classList.toggle("berputar", nyala);
+        tombolMusik.textContent = nyala ? "♪" : "✕";
+        if(nyala){
+          var janji = laguPilihan.play();
+          if(janji && janji.catch) janji.catch(function(){
+            if(musikJalan){ pakaiNadaBawaan = true; aturMusikBawaan(true); }
+          });
+        } else {
+          laguPilihan.pause();
+          if(pakaiNadaBawaan){ pakaiNadaBawaan = false; aturMusikBawaan(false); }
+        }
+      };
+      /* undangan sudah dibuka sebelum data termuat: ganti nada bawaan
+         yang sedang jalan dengan lagu pilihan */
+      if(musikJalan) aturMusik(true);
+    }
     pasangFoto(document.querySelector(".foto-sampul"), urlSlot("sampul"), true);
     pasangFoto(document.querySelector(".foto.besar"), urlSlot("pembuka"));
     var fotoMempelai = document.querySelectorAll(".mempelai .foto");
