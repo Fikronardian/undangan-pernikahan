@@ -372,11 +372,11 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
       ["19 . 06 . 2027", tglTitik || "19 . 06 . 2027"],
       ["19.06", tgl ? pad(tgl.getDate())+"."+pad(tgl.getMonth()+1) : "19.06"],
       ["Gedung Contoh Serbaguna", lokasi || "Gedung Contoh Serbaguna"],
-      ["Jl. Contoh Raya No. 123, Jakarta Selatan", lokasi || ""],
+      ["Jl. Contoh Raya No. 123, Jakarta Selatan", d.alamat !== undefined ? d.alamat : (lokasi || "")],
       ["Jakarta \u00a0\u2014\u00a0 09.00 WIB", (lokasi ? lokasi + " \u2014 " : "") + jamTampil],
       ["09.00 \u2013 10.00 WIB", jamTampil],
       ["11.00 \u2013 13.00 WIB", jamTampil],
-      ["(contoh)", ""]
+      ["(contoh)", ""], ["Prameswari", ""], ["Aditama", ""]
     ];
     var jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var simpul;
@@ -498,6 +498,75 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
           if(!sudahBuka){ bukaSage(); setTimeout(lompat, 650); } else lompat();
         });
       });
+    }
+    /* data edit lengkap dari aplikasi Edit Undangan v2.0: orang tua,
+       akad/resepsi, kata-kata, amplop digital. Field tidak ada (undangan
+       lama) = tampilan contoh lama dipertahankan. */
+    function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+    function jamFmt(j){ return j ? String(j).replace(":", ".") : ""; }
+    function tglFmt(ds, js){
+      if(!ds) return "";
+      var t = new Date(ds + "T" + (js || "09:00") + ":00+07:00");
+      return isNaN(t) ? "" : HARI[t.getDay()] + ", " + t.getDate() + " "
+        + BULAN[t.getMonth()] + " " + t.getFullYear();
+    }
+    var mempelaiEl = document.querySelectorAll(".mempelai");
+    if(mempelaiEl[0] && d.ayahWanita !== undefined){
+      var pw = mempelaiEl[0].querySelector("p");
+      if(pw) pw.innerHTML = "Putri dari<br><b>" + esc(d.ayahWanita)
+        + "</b> &amp; <b>" + esc(d.ibuWanita) + "</b>";
+    }
+    if(mempelaiEl[1] && d.ayahPria !== undefined){
+      var pp2 = mempelaiEl[1].querySelector("p");
+      if(pp2) pp2.innerHTML = "Putra dari<br><b>" + esc(d.ayahPria)
+        + "</b> &amp; <b>" + esc(d.ibuPria) + "</b>";
+    }
+    var acaraEl = document.querySelectorAll(".acara");
+    function isiAcara(el, tanggal, jamMulai, jamSelesai){
+      if(!el || !tanggal) return;
+      var w = el.querySelector(".waktu");
+      if(w) w.innerHTML = esc(tglFmt(tanggal, jamMulai)) + "<br><b>"
+        + esc(jamFmt(jamMulai) + (jamSelesai ? " – " + jamFmt(jamSelesai) : "") + " WIB") + "</b>";
+      var tp = el.querySelector(".tempat");
+      if(tp && d.lokasi) tp.textContent = d.lokasi;
+      var al = el.querySelector("p");
+      if(al && d.alamat !== undefined) al.textContent = d.alamat;
+    }
+    isiAcara(acaraEl[0], d.tanggalAkad || d.tanggal, d.jamAkad || d.jam, d.jamAkadSelesai);
+    if(d.tanggalResepsi)
+      isiAcara(acaraEl[1], d.tanggalResepsi, d.jamResepsi, d.jamResepsiSelesai);
+    var secs = document.querySelectorAll(".halaman section");
+    if(secs[0]){
+      var lab = secs[0].querySelector(".label");
+      if(lab && d.salamPembuka !== undefined) lab.textContent = d.salamPembuka;
+      var pk = secs[0].querySelector("div p");
+      if(pk && d.kataPembuka !== undefined) pk.textContent = d.kataPembuka;
+      var kecilEl = secs[0].querySelectorAll("p.kecil");
+      if(kecilEl[0] && d.kutipan !== undefined) kecilEl[0].textContent = d.kutipan;
+      if(kecilEl[1] && d.sumberKutipan !== undefined) kecilEl[1].textContent = d.sumberKutipan;
+    }
+    var kartuEl = document.querySelectorAll(".kartu");
+    if(kartuEl.length && d.bank !== undefined){
+      var secAmplop = kartuEl[0].closest("section");
+      var pAmplop = secAmplop ? secAmplop.querySelector("div p") : null;
+      if(pAmplop && d.kataAmplop !== undefined) pAmplop.textContent = d.kataAmplop;
+      function isiKartu(el, nama, nomor, atas){
+        if(!el) return;
+        if(!nama && !nomor){ el.style.display = "none"; return; }
+        el.style.display = "";
+        var b = el.querySelector(".bank"); if(b) b.textContent = nama || "";
+        var n = el.querySelector(".nomor"); if(n) n.textContent = nomor || "";
+        var a = el.querySelector("p.kecil");
+        if(a) a.textContent = atas ? "a.n. " + atas : "";
+      }
+      isiKartu(kartuEl[0], d.bank, d.nomorRekening, d.atasNamaRekening);
+      isiKartu(kartuEl[1], d.ewallet, d.nomorEwallet, d.atasNamaEwallet);
+    }
+    var penutupEl = document.querySelector(".penutup");
+    if(penutupEl){
+      var pPen = penutupEl.querySelectorAll("p");
+      if(pPen[0] && d.kataPenutup !== undefined) pPen[0].textContent = d.kataPenutup;
+      if(pPen[1] && d.salamPenutup !== undefined) pPen[1].textContent = d.salamPenutup;
     }
     var badge = document.querySelector(".contoh-badge");
     if(badge) badge.remove();
