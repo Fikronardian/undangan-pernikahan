@@ -625,12 +625,34 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
       else if(s === "N") m.textContent = wanita.charAt(0);
       else if(s === "B") m.textContent = pria.charAt(0);
     });
-    /* foto mempelai */
+    /* Banyak foto berlaku untuk SEMUA desain (termasuk desain baru):
+       foto utama tampil di sampul, foto galeri tampil di bagian Gallery.
+       Undangan lama tanpa galeri tetap memakai foto utama di Gallery. */
+    var galeri = Array.isArray(d.galeri) ? d.galeri.filter(function(u){ return !!u; }) : [];
+    function pasangFoto(f, url){
+      f.classList.add("ada-foto");
+      f.style.backgroundImage = "url('" + String(url).replace(/'/g, "%27") + "')";
+    }
     if(d.foto){
       document.querySelectorAll(".foto").forEach(function(f){
-        f.classList.add("ada-foto");
-        f.style.backgroundImage = "url('" + d.foto + "')";
+        if(galeri.length && f.closest(".galeri")) return; /* galeri diisi di bawah */
+        pasangFoto(f, d.foto);
       });
+    }
+    if(galeri.length){
+      var wadahGaleri = document.querySelector(".galeri");
+      if(wadahGaleri){
+        wadahGaleri.innerHTML = "";
+        /* jumlah kotak Gallery mengikuti slot galeri desain itu
+           (aplikasi membatasi isian persis slot desainnya) */
+        galeri.forEach(function(url, i){
+          var f = document.createElement("div");
+          f.className = "foto terlihat" + (i === 0 ? " lebar" : "");
+          f.setAttribute("data-label", "Foto " + (i + 1));
+          pasangFoto(f, url);
+          wadahGaleri.appendChild(f);
+        });
+      }
     }
     /* tombol lokasi mengikuti isian */
     if(lokasi){
