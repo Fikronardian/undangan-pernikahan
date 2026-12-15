@@ -445,8 +445,22 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
        seperti semula. */
     if(d.musik){
       var laguPilihan = new Audio(segar(d.musik));
-      laguPilihan.loop = true;
+      /* Posisi mulai pilihan Bos (detik): lagu mulai dari situ dan
+         berulang kembali ke situ, bukan dari awal lagu. */
+      var posisiMulai = Math.max(0, parseInt(d.posisiMulaiMusik, 10) || 0);
+      laguPilihan.loop = false;
       laguPilihan.preload = "auto";
+      var laguSudahMulai = false;
+      function kePosisiMulai(){
+        try { laguPilihan.currentTime = posisiMulai; } catch(e){}
+      }
+      laguPilihan.addEventListener("ended", function(){
+        kePosisiMulai();
+        if(musikJalan){
+          var janjiUlang = laguPilihan.play();
+          if(janjiUlang && janjiUlang.catch) janjiUlang.catch(function(){});
+        }
+      });
       if(d.namaMusik) tombolMusik.title = d.namaMusik;
       var aturMusikBawaan = aturMusik;
       var pakaiNadaBawaan = false;
@@ -455,6 +469,14 @@ document.getElementById("form-rsvp").addEventListener("submit", function(ev){
         tombolMusik.classList.toggle("berputar", nyala);
         tombolMusik.textContent = nyala ? "♪" : "✕";
         if(nyala){
+          if(!laguSudahMulai){
+            laguSudahMulai = true;
+            if(posisiMulai > 0){
+              if(laguPilihan.readyState >= 1) kePosisiMulai();
+              else laguPilihan.addEventListener("loadedmetadata",
+                kePosisiMulai, {once:true});
+            }
+          }
           var janji = laguPilihan.play();
           if(janji && janji.catch) janji.catch(function(){
             if(musikJalan){ pakaiNadaBawaan = true; aturMusikBawaan(true); }
